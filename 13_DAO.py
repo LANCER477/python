@@ -23,6 +23,21 @@ class UserDao :
         ) ENGINE = InnoDB, DEFAULT CHARSET = utf8mb4, COLLATE utf8mb4_unicode_ci"""
         with self.db_connection.cursor() as cursor:  # pyrefly: ignore[bad-context-manager]
             cursor.execute(sql)
+        print("Install user_roles OK")
+
+    def _install_users(self) :
+        sql = """CREATE TABLE IF NOT EXISTS users(
+        user_id         CHAR(36)     PRIMARY KEY,
+        user_name       VARCHAR(128) NOT NULL,
+        user_email      VARCHAR(256) NOT NULL,
+        user_created_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        user_deleted_at DATETIME     NULL
+        ) ENGINE = InnoDB,
+          DEFAULT CHARSET = utf8mb4,
+          COLLATE utf8mb4_unicode_ci"""
+        with self.db_connection.cursor() as cursor:  # pyrefly: ignore[bad-context-manager]
+            cursor.execute(sql)
+        print("Install users OK")
 
     def _seed_user_roles(self):
         sql = """INSERT INTO user_roles(user_role_id,
@@ -36,11 +51,13 @@ class UserDao :
                 ('admin', 'Системний адміністратор', '99')
             ])
         self.db_connection.commit()
+        print("Seed user_roles OK")
 
 
 def main() :
     userDao = UserDao()
     userDao._install_roles()
+    userDao._install_users()
     userDao._seed_user_roles()
 
 

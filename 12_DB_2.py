@@ -35,6 +35,9 @@ def param_query() :
     # Реалізація - на рівні мови програмування
     # Краще підходять для одиничних запитів з параметрами
     # ненадійного походження
+    # До SQL запиту додаються плейсхолдери (%s), а метод
+    # виконання cursor.execute приймає два параметри, другий
+    # з яких є кортежем - заповнювачем плейсхолдерів
     sql = "SELECT DATEDIFF(CURRENT_DATE, %s) AS DAYS"
     try:
         with db_connection.cursor(dictionary=True) as cursor:
