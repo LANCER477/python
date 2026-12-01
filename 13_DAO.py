@@ -1,4 +1,7 @@
+import hashlib
 import json
+import random
+import string
 import mysql.connector
 
 
@@ -53,12 +56,27 @@ class UserDao :
         self.db_connection.commit()
         print("Seed user_roles OK")
 
+    def install(self) :
+        self._install_roles()
+        self._install_users()
+        self._seed_user_roles()
+
+    def generate_salt(self, length:int=32) :
+        symbols = string.ascii_letters + string.digits
+        return "".join( random.choice(symbols) for _ in range(length) )
+
+    def kdf(self, password:str, salt:str) :
+        h = hashlib.pbkdf2_hmac("SHA256", password.encode(), salt.encode(),
+                                iterations=int(1e6), dklen=16)
+        return h.hex()
+
 
 def main() :
     userDao = UserDao()
-    userDao._install_roles()
-    userDao._install_users()
-    userDao._seed_user_roles()
+    # userDao.install()
+    print(userDao.kdf('123', '456'))
+    print(userDao.kdf('123', '456'))
+    print(userDao.kdf('123', '456'))
 
 
 if __name__ == "__main__":
