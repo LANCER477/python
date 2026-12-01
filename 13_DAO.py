@@ -17,10 +17,10 @@ class UserDao :
 
     def _install_roles(self) :
         sql = """CREATE TABLE IF NOT EXISTS user_roles(
-        user_role_id VARCHAR(32) PRIMARY KEY,
+        user_role_id          VARCHAR(32)  PRIMARY KEY,
         user_role_description VARCHAR(256) NOT NULL,
-        user_role_privileges CHAR(2) NOT NULL DEFAULT '00'
-        )"""
+        user_role_privileges  CHAR(2)      NOT NULL DEFAULT '00'
+        ) ENGINE = InnoDB, DEFAULT CHARSET = utf8mb4, COLLATE utf8mb4_unicode_ci"""
 
 
 userDao = UserDao()
