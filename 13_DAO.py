@@ -18,8 +18,26 @@ class UserDao :
     def _install_roles(self) :
         sql = """CREATE TABLE IF NOT EXISTS user_roles(
         user_role_id VARCHAR(32) PRIMARY KEY,
+        user_role_description VARCHAR(256) NOT NULL,
+        user_role_privileges
         )"""
 
 
 userDao = UserDao()
 userDao._install_roles()
+
+'''
+Users                 User_Accesses
+user_id               user_access_id
+user_name             user_id
+user_email            user_access_login
+user_created_at       user_access_salt
+user_deleted_at       user_access_dk
+                      user_role_id
+User_Roles
+user_role_id          User_Tokens
+user_role_description user_token_id
+user_role_privileges  user_access_id
+                      user_token_iat
+                      user_token_exp
+'''
