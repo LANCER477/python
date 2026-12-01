@@ -19,7 +19,7 @@ class UserDao :
         sql = """CREATE TABLE IF NOT EXISTS user_roles(
         user_role_id VARCHAR(32) PRIMARY KEY,
         user_role_description VARCHAR(256) NOT NULL,
-        user_role_privileges
+        user_role_privileges CHAR(2) NOT NULL DEFAULT '00'
         )"""
 
 
