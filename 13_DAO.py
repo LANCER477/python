@@ -21,10 +21,31 @@ class UserDao :
         user_role_description VARCHAR(256) NOT NULL,
         user_role_privileges  CHAR(2)      NOT NULL DEFAULT '00'
         ) ENGINE = InnoDB, DEFAULT CHARSET = utf8mb4, COLLATE utf8mb4_unicode_ci"""
+        with self.db_connection.cursor() as cursor:  # pyrefly: ignore[bad-context-manager]
+            cursor.execute(sql)
+
+    def _seed_user_roles(self):
+        sql = """INSERT INTO user_roles(user_role_id,
+            user_role_description, user_role_privileges)
+            VALUES (?,?,?)
+        ON DUPLICATE KEY UPDATE
+            user_role_description = VALUES(user_role_description),
+            user_role_privileges  = VALUES(user_role_privileges)"""
+        with self.db_connection.cursor(prepared=True) as cursor:  # pyrefly: ignore[bad-context-manager]
+            cursor.executemany(sql, [
+                ('admin', 'Системний адміністратор', '99')
+            ])
+        self.db_connection.commit()
 
 
-userDao = UserDao()
-userDao._install_roles()
+def main() :
+    userDao = UserDao()
+    userDao._install_roles()
+    userDao._seed_user_roles()
+
+
+if __name__ == "__main__":
+    main()
 
 '''
 Users                 User_Accesses
