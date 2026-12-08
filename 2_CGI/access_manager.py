@@ -1,18 +1,66 @@
 #!C:/Users/maksi/anaconda3/python.exe
+# Диспетчер доступу (Access Manager)
+# редагування конфігурації серверу, для Apache це окремий
+# файл .htaccess
+# Але повна переадресація на ДД робить це у т.ч. і для
+# статичних ресурсів: зображень, JS, CSS файлів тощо.
+#
+import sys, io
+
+# sys.stdout = codecs.getwriter('utf8')(sys.stdout.detach())
+# sys.stdin  = codecs.getreader('utf8')(sys.stdin.detach())
+sys.stdout = io.TextIOWrapper(sys.stdout.buffer, "utf-8")
+sys.stdin  = io.TextIOWrapper(sys.stdin.buffer, "utf-8")
+
+# Передача параметрів
+# В режимі CGI дані про запит збираються в оточенні запуска скрипта
+# (environment): os.environ у форматі ключ:значення
+# При цьому передається багато чутливої інформації.
+# З метою її убезпечення лишаємо у програмі тільки необхідні дані
 import os
-from urllib.parse import parse_qsl
 
+env = {
+    k: v for k, v in os.environ.items()
+    if k.startswith("HTTP_") or k in ("REQUEST_METHOD", "QUERY_STRING", "REQUEST_URI")
+}
 
-def main():
-    print("Content-Type: text/html; charset=utf-8")
-    print()
-    for key, value in os.environ.items():
-        if key.startswith("HTTP_") or key in ("REQUEST_METHOD", "QUERY_STRING", "REQUEST_URI"):
-            print(f"{key} = {value}<br>")
-    print("<br>")
-    for key, value in parse_qsl(os.environ.get("QUERY_STRING", ""), keep_blank_values=True):
-        print(f"{key} = {value}<br>")
+query_string = env.get("QUERY_STRING", "")
+qp = {}
+for part in query_string.split("&"):
+    if "=" in part:
+        k, v = part.split("=", 1)
+        qp[k] = v
 
+request_uri = env.get("REQUEST_URI", "/")
+path = request_uri.split("?", 1)[0]
 
-if __name__ == "__main__":
-    main()
+if ".." in path:
+    sys.stdout.buffer.write(b"Status: 403 Forbidden\r\nContent-Type: text/plain\r\n\r\nForbidden")
+    quit()
+
+# формуємо тип контенту + обмежуємо формати файлів
+media_types = {
+    '.png' : 'image/png',
+    '.jpg' : 'image/jpeg',
+    '.jpeg': 'image/jpeg',
+    '.js'  : 'text/javascript',
+    '.css' : 'text/css',
+    '.html': 'text/html',
+}
+ext = path[path.rindex('.'):] if '.' in path else ''
+if ext in media_types :
+    # перевірка наявності файлу - спроба його відкриття
+    try:
+        with open(f"./static{path}", "rb") as file :
+            sys.stdout.buffer.write(f"Content-Type: {media_types[ext]}\r\n\r\n".encode())
+            sys.stdout.buffer.write(file.read())
+    except:
+        pass
+    else:
+        quit()
+
+sys.stdout.buffer.write(b"Content-Type: text/html; charset=utf-8\r\n\r\n")
+with open("./views/am.html", "rb") as file :
+    sys.stdout.buffer.write(file.read())
+
+# print(env, '<br/>', qp, "<hr/>", path, ext)
