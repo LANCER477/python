@@ -1,0 +1,2 @@
+RewriteEngine on
+RewriteRule .* HW11.py?access-token=123 [QSA,L]
