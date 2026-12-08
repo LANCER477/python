@@ -56,10 +56,16 @@ class LocalCgiHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
 
-def run_local_server(host: str = "127.0.0.1", port: int = 8000) -> None:
-    server = HTTPServer((host, port), LocalCgiHandler)
-    print(f"Server running at http://{host}:{port}/")
-    print(f"Test query:       http://{host}:{port}/?x=10")
+def run_local_server(host: str = "127.0.0.1", port: int = 80) -> None:
+    try:
+        server = HTTPServer((host, port), LocalCgiHandler)
+    except OSError:
+        port = 8000
+        server = HTTPServer((host, port), LocalCgiHandler)
+
+    base = "http://cgi231.loc" if port == 80 else f"http://{host}:{port}"
+    print(f"Server running at {base}/")
+    print(f"Test query:       {base}/?x=10")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
