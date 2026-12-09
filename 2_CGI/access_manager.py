@@ -60,8 +60,24 @@ if ext in media_types :
         quit()
 # -- кінець роботи зі статичними файлами
 # Внутрішня маршрутизація
-sys.stdout.buffer.write(b"Content-Type: text/html; charset=utf-8\r\n\r\n")
-with open("./views/am.html", "rb") as file :
-    sys.stdout.buffer.write(file.read())
+import importlib
+
+parts = [p for p in path.split("/") if p]
+controller_name = parts[0] if len(parts) > 0 else "home"
+action_name = parts[1] if len(parts) > 1 else "index"
+
+try:
+    module = importlib.import_module(f"controllers.{controller_name}_controller")
+    controller_class = getattr(module, f"{controller_name.capitalize()}Controller")
+    controller = controller_class()
+    action = getattr(controller, action_name)
+    result = action()
+except Exception:
+    sys.stdout.buffer.write(b"Content-Type: text/html; charset=utf-8\r\n\r\n")
+    with open("./views/am.html", "rb") as file :
+        sys.stdout.buffer.write(file.read())
+else:
+    sys.stdout.buffer.write(b"Content-Type: text/html; charset=utf-8\r\n\r\n")
+    sys.stdout.buffer.write(str(result).encode("utf-8"))
 
 # print(env, '<br/>', qp, "<hr/>", path, ext)

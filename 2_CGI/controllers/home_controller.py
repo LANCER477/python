@@ -1,3 +1,3 @@
 class HomeController:
     def index(self):
-        pass
+        return {'x': 10}
