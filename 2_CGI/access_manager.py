@@ -62,14 +62,24 @@ if ext in media_types :
 # Внутрішня маршрутизація
 import importlib
 
-parts = [p for p in path.split("/") if p]
-controller_name = parts[0] if len(parts) > 0 else "home"
-action_name = parts[1] if len(parts) > 1 else "index"
+path_parts = [p for p in path.strip("/").split("/", 2) if p]
+controller_name = path_parts[0] if len(path_parts) > 0 else "home"
+action_name = path_parts[1] if len(path_parts) > 1 else "index"
+path_id = path_parts[2] if len(path_parts) > 2 else None
+
+query_params = {k: v for k, v in qp.items() if k != "access-token"}
+request = {
+    "env": env,
+    "path": path,
+    "path_parts": path_parts,
+    "query_params": query_params,
+    "path_id": path_id,
+}
 
 try:
     module = importlib.import_module(f"controllers.{controller_name}_controller")
     controller_class = getattr(module, f"{controller_name.capitalize()}Controller")
-    controller = controller_class()
+    controller = controller_class(request)
     action = getattr(controller, action_name)
     result = action()
 except Exception:
