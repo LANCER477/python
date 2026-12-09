@@ -61,11 +61,15 @@ if ext in media_types :
 # -- кінець роботи зі статичними файлами
 # Внутрішня маршрутизація
 import importlib
+import json
 
-path_parts = [p for p in path.strip("/").split("/", 2) if p]
-controller_name = path_parts[0] if len(path_parts) > 0 else "home"
-action_name = path_parts[1] if len(path_parts) > 1 else "index"
-path_id = path_parts[2] if len(path_parts) > 2 else None
+raw_parts = path.lstrip("/").split("/", 2)
+path_parts = raw_parts if raw_parts != [""] else []
+controller_name = path_parts[0] if len(path_parts) > 0 and path_parts[0] else "home"
+path_action = path_parts[1] if len(path_parts) > 1 and path_parts[1] else None
+action_name = path_action if path_action else "index"
+path_id = path_parts[2] if len(path_parts) > 2 and path_parts[2] else None
+method = env.get("REQUEST_METHOD", "GET")
 
 query_params = {k: v for k, v in qp.items() if k != "access-token"}
 request = {
@@ -73,21 +77,31 @@ request = {
     "path": path,
     "path_parts": path_parts,
     "query_params": query_params,
+    "path_action": path_action,
     "path_id": path_id,
+    "method": method,
 }
 
 try:
     module = importlib.import_module(f"controllers.{controller_name}_controller")
     controller_class = getattr(module, f"{controller_name.capitalize()}Controller")
     controller = controller_class(request)
-    action = getattr(controller, action_name)
-    result = action()
+    method_handler = getattr(controller, f"do_{method.lower()}", None)
+    if path_action is None and callable(method_handler):
+        result = method_handler()
+    else:
+        action = getattr(controller, action_name)
+        result = action()
 except Exception:
     sys.stdout.buffer.write(b"Content-Type: text/html; charset=utf-8\r\n\r\n")
     with open("./views/am.html", "rb") as file :
         sys.stdout.buffer.write(file.read())
 else:
-    sys.stdout.buffer.write(b"Content-Type: text/html; charset=utf-8\r\n\r\n")
-    sys.stdout.buffer.write(str(result).encode("utf-8"))
+    if isinstance(result, (dict, list)):
+        sys.stdout.buffer.write(b"Content-Type: application/json; charset=utf-8\r\n\r\n")
+        sys.stdout.buffer.write(json.dumps(result, ensure_ascii=False, indent=4).encode("utf-8"))
+    else:
+        sys.stdout.buffer.write(b"Content-Type: text/html; charset=utf-8\r\n\r\n")
+        sys.stdout.buffer.write(str(result).encode("utf-8"))
 
 # print(env, '<br/>', qp, "<hr/>", path, ext)
