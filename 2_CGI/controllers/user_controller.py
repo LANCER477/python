@@ -7,3 +7,6 @@ class UserController:
 
     def do_get(self):
         return self.request
+
+    def action(self):
+        return self.request
