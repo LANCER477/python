@@ -18,6 +18,7 @@ sys.stdin  = io.TextIOWrapper(sys.stdin.buffer, "utf-8")
 # При цьому передається багато чутливої інформації.
 # З метою її убезпечення лишаємо у програмі тільки необхідні дані
 import os
+from urllib.parse import parse_qsl
 
 env = {
     k: v for k, v in os.environ.items()
@@ -25,10 +26,15 @@ env = {
 }
 
 query_string = env.get("QUERY_STRING", "")
-qp = {}
-for part in query_string.split("&"):
-    if "=" in part:
-        k, v = part.split("=", 1)
+qp: dict[str, str | list[str]] = {}
+for k, v in parse_qsl(query_string, keep_blank_values=True):
+    if k in qp:
+        existing = qp[k]
+        if isinstance(existing, list):
+            existing.append(v)
+        else:
+            qp[k] = [existing, v]
+    else:
         qp[k] = v
 
 request_uri = env.get("REQUEST_URI", "/")
@@ -72,9 +78,14 @@ action_name = path_action if path_action else "index"
 path_id = path_parts[2] if len(path_parts) > 2 and path_parts[2] else None
 method = env.get("REQUEST_METHOD", "GET")
 
+headers = {
+    "-".join(part.capitalize() for part in k[5:].split("_")): v
+    for k, v in env.items()
+    if k.startswith("HTTP_")
+}
 query_params = {k: v for k, v in qp.items() if k != "access-token"}
 request = {
-    "env": env,
+    "headers": headers,
     "path": path,
     "path_parts": path_parts,
     "query_params": query_params,
