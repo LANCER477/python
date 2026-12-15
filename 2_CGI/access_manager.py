@@ -62,6 +62,7 @@ if ext in media_types :
 # Внутрішня маршрутизація
 import importlib
 import json
+from cgi_error import CgiError
 
 raw_parts = path.lstrip("/").split("/", 2)
 path_parts = raw_parts if raw_parts != [""] else []
@@ -92,6 +93,11 @@ try:
     else:
         action = getattr(controller, action_name)
         result = action()
+except CgiError as err:
+    sys.stdout.buffer.write(
+        f"Status: {err.code} {err.phrase}\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n".encode("utf-8")
+    )
+    sys.stdout.buffer.write(str(err).encode("utf-8"))
 except Exception:
     sys.stdout.buffer.write(b"Content-Type: text/html; charset=utf-8\r\n\r\n")
     with open("./views/am.html", "rb") as file :
