@@ -87,9 +87,9 @@ try:
     module = importlib.import_module(f"controllers.{controller_name}_controller")
     controller_class = getattr(module, f"{controller_name.capitalize()}Controller")
     controller = controller_class(request)
-    method_handler = getattr(controller, f"do_{method.lower()}", None)
-    if path_action is None and callable(method_handler):
-        result = method_handler()
+    serve_handler = getattr(controller, "serve", None)
+    if path_action is None and callable(serve_handler):
+        result = serve_handler()
     else:
         action = getattr(controller, action_name)
         result = action()
