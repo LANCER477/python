@@ -18,5 +18,8 @@ class UserController:
     # def do_get(self):
     #     return self.request
 
+    def do_post(self):
+        return self.request.get("body")
+
     def action(self):
         return self.request

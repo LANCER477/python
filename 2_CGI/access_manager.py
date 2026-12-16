@@ -92,6 +92,15 @@ headers = {
     if k.startswith("HTTP_")
 }
 query_params = {k: v for k, v in qp.items() if k != "access-token"}
+body = None
+if method in ("POST", "PUT", "PATCH"):
+    raw_body = sys.stdin.read()
+    if raw_body:
+        try:
+            body = json.loads(raw_body)
+        except json.JSONDecodeError:
+            body = raw_body
+
 request = {
     "headers": headers,
     "path": path,
@@ -100,6 +109,7 @@ request = {
     "path_action": path_action,
     "path_id": path_id,
     "method": method,
+    "body": body,
 }
 
 try:
