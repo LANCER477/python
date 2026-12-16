@@ -13,7 +13,10 @@ class HomeController:
             except ValueError:
                 code = 400
             raise CgiError(code, "Error triggered by query param")
-        return '<a href="/?err=404">404</a>'
+        return (
+            '<a href="/?err=404">404</a><br>'
+            f'<a href="/{"-" * 160}">414</a>'
+        )
 
     def action(self):
         return self.request
