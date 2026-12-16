@@ -38,6 +38,14 @@ for k, v in parse_qsl(query_string, keep_blank_values=True):
         qp[k] = v
 
 request_uri = env.get("REQUEST_URI", "/")
+MAX_URI_LEN = 160
+if len(request_uri) > MAX_URI_LEN:
+    sys.stdout.buffer.write(b"Status: 414 URI Too Long\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n")
+    sys.stdout.buffer.write(
+        f"414 URI Too Long: {len(request_uri)} symbols got, max {MAX_URI_LEN}".encode("utf-8")
+    )
+    quit()
+
 path = request_uri.split("?", 1)[0]
 
 if ".." in path:
