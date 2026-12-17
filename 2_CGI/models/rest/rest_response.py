@@ -1,0 +1,14 @@
+from models.rest.rest_meta import RestMeta
+from models.rest.rest_status import RestStatus
+
+
+class RestResponse:
+    def __init__(
+        self,
+        status: RestStatus | None = None,
+        meta: RestMeta | None = None,
+        data=None,
+    ):
+        self.status = status or RestStatus()
+        self.meta = meta or RestMeta()
+        self.data = data

@@ -1,4 +1,5 @@
 from cgi_error import CgiError
+from models.rest.rest_response import RestResponse
 
 
 class UserController:
@@ -22,11 +23,7 @@ class UserController:
         return self.request.get("body")
 
     def do_put(self):
-        return {
-            "status": "200 OK",
-            "method": "PUT",
-            "data": self.request.get("body"),
-        }
+        return RestResponse(data=self.request.get("body"))
 
     def action(self):
         return self.request

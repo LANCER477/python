@@ -77,6 +77,7 @@ if ext in media_types :
 import importlib
 import json
 from cgi_error import CgiError
+from models.rest.rest_response import RestResponse
 
 raw_parts = path.lstrip("/").split("/", 2)
 path_parts = raw_parts if raw_parts != [""] else []
@@ -132,7 +133,18 @@ except Exception:
     with open("./views/am.html", "rb") as file :
         sys.stdout.buffer.write(file.read())
 else:
-    if isinstance(result, (dict, list)):
+    if isinstance(result, RestResponse):
+        sys.stdout.buffer.write(b"Content-Type: application/json; charset=utf-8\r\n\r\n")
+        try:
+            sys.stdout.buffer.write(json.dumps(result).encode("utf-8"))
+        except Exception as err:
+            msg = (
+                "Status: 500 Internal Error\n"
+                "Content-Type: text/plain; charset=utf-8\n\n"
+                f"500 Internal Error ({err})\n"
+            )
+            sys.stdout.buffer.write(msg.encode("utf-8"))
+    elif isinstance(result, (dict, list)):
         sys.stdout.buffer.write(b"Content-Type: application/json; charset=utf-8\r\n\r\n")
         sys.stdout.buffer.write(json.dumps(result, ensure_ascii=False, indent=4).encode("utf-8"))
     else:
