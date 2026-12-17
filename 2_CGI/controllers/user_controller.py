@@ -21,5 +21,12 @@ class UserController:
     def do_post(self):
         return self.request.get("body")
 
+    def do_put(self):
+        return {
+            "status": "200 OK",
+            "method": "PUT",
+            "data": self.request.get("body"),
+        }
+
     def action(self):
         return self.request
