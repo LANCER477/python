@@ -12,3 +12,10 @@ class RestResponse:
         self.status = status or RestStatus()
         self.meta = meta or RestMeta()
         self.data = data
+
+    def to_json(self) -> dict:
+        return {
+            "status": self.status.to_json(),
+            "meta": self.meta.to_json(),
+            "data": self.data,
+        }

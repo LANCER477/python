@@ -135,15 +135,13 @@ except Exception:
 else:
     if isinstance(result, RestResponse):
         sys.stdout.buffer.write(b"Content-Type: application/json; charset=utf-8\r\n\r\n")
-        try:
-            sys.stdout.buffer.write(json.dumps(result).encode("utf-8"))
-        except Exception as err:
-            msg = (
-                "Status: 500 Internal Error\n"
-                "Content-Type: text/plain; charset=utf-8\n\n"
-                f"500 Internal Error ({err})\n"
-            )
-            sys.stdout.buffer.write(msg.encode("utf-8"))
+        payload = json.dumps(
+            result,
+            default=lambda x: x.to_json() if hasattr(x, "to_json") else str(x),
+            ensure_ascii=False,
+            indent=4,
+        )
+        sys.stdout.buffer.write(payload.encode("utf-8"))
     elif isinstance(result, (dict, list)):
         sys.stdout.buffer.write(b"Content-Type: application/json; charset=utf-8\r\n\r\n")
         sys.stdout.buffer.write(json.dumps(result, ensure_ascii=False, indent=4).encode("utf-8"))

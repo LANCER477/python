@@ -1,4 +1,5 @@
 from cgi_error import CgiError
+from models.rest.rest_meta import RestMeta
 from models.rest.rest_response import RestResponse
 
 
@@ -23,7 +24,10 @@ class UserController:
         return self.request.get("body")
 
     def do_put(self):
-        return RestResponse(data=self.request.get("body"))
+        return RestResponse(
+            meta=RestMeta(service="Users API: Update user's data"),
+            data="Test data",
+        )
 
     def action(self):
         return self.request

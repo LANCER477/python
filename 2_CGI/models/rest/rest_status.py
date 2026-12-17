@@ -3,3 +3,10 @@ class RestStatus:
         self.is_ok = is_ok
         self.code = code
         self.phrase = phrase
+
+    def to_json(self) -> dict:
+        return {
+            "isOk": self.is_ok,
+            "code": self.code,
+            "phrase": self.phrase,
+        }
