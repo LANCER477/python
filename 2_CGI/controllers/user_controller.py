@@ -25,8 +25,16 @@ class UserController:
 
     def do_put(self):
         return RestResponse(
-            meta=RestMeta(service="Users API: Update user's data"),
-            data="Test data",
+            meta=RestMeta(
+                service="Users API",
+                links={
+                    "self": "PUT /user",
+                    "auth": "GET /user",
+                    "register": "POST /user",
+                    "update": "PUT /user",
+                },
+            ),
+            data="Test Data",
         )
 
     def action(self):
