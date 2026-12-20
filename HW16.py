@@ -1,4 +1,4 @@
-#!C:/Users/maksi/anaconda3/python.exe
+ #!C:/Users/maksi/anaconda3/python.exe
 import json
 import os
 from http.server import BaseHTTPRequestHandler, HTTPServer

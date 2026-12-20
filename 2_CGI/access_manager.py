@@ -112,11 +112,18 @@ else:
 query_params = {k: v for k, v in qp.items() if k != "access-token"}
 body = None
 if method in ("POST", "PUT", "PATCH"):
-    raw_body = sys.stdin.read()
+    raw_bytes = sys.stdin.buffer.read()
+    raw_body = raw_bytes.decode("utf-8", errors="replace")
     if raw_body:
-        try:
-            body = json.loads(raw_body)
-        except json.JSONDecodeError:
+        content_type = headers.get("Content-Type", "")
+        if isinstance(content_type, list):
+            content_type = content_type[0]
+        if "application/json" in content_type.lower():
+            try:
+                body = json.loads(raw_body)
+            except json.JSONDecodeError:
+                body = raw_body
+        else:
             body = raw_body
 
 request = {

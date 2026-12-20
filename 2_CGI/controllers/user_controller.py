@@ -28,6 +28,21 @@ class UserController:
         return handler()
 
     def do_post(self):
+        content_type = self.request.get("headers", {}).get("Content-Type", "")
+        if isinstance(content_type, list):
+            content_type = content_type[0]
+        if "multipart/form-data" in content_type.lower():
+            links = {**self.links, "self": "POST /user"}
+            return RestResponse(
+                meta=RestMeta(
+                    service="Users API",
+                    links=links,
+                ),
+                data={
+                    "content_type": content_type,
+                    "body": self.request.get("body"),
+                },
+            )
         return self.request.get("body")
 
     def do_put(self):
