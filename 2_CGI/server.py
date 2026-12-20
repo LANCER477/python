@@ -1,3 +1,4 @@
+import json
 import os
 import subprocess
 import sys
@@ -15,8 +16,15 @@ class CgiBridgeHandler(BaseHTTPRequestHandler):
             query += "&" + parsed.query
 
         env = os.environ.copy()
+        raw_headers: list[list[str]] = []
         for header, value in self.headers.items():
-            env["HTTP_" + header.upper().replace("-", "_")] = value
+            raw_headers.append([header, value])
+            env_key = "HTTP_" + header.upper().replace("-", "_")
+            if env_key in env:
+                env[env_key] += ", " + value
+            else:
+                env[env_key] = value
+        env["RAW_HEADERS_JSON"] = json.dumps(raw_headers)
         env["REQUEST_METHOD"] = self.command
         env["REQUEST_URI"] = self.path
         env["QUERY_STRING"] = query

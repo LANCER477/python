@@ -87,11 +87,28 @@ action_name = path_action if path_action else "index"
 path_id = path_parts[2] if len(path_parts) > 2 and path_parts[2] else None
 method = env.get("REQUEST_METHOD", "GET")
 
-headers = {
-    "-".join(part.capitalize() for part in k[5:].split("_")): v
-    for k, v in env.items()
-    if k.startswith("HTTP_")
-}
+headers: dict[str, str | list[str]] = {}
+raw_headers_json = os.environ.get("RAW_HEADERS_JSON")
+if raw_headers_json:
+    for h_key, h_val in json.loads(raw_headers_json):
+        h_name = "-".join(part.capitalize() for part in h_key.replace("_", "-").split("-") if part)
+        if h_name in headers:
+            existing_h = headers[h_name]
+            if isinstance(existing_h, list):
+                existing_h.append(h_val)
+            else:
+                headers[h_name] = [existing_h, h_val]
+        else:
+            headers[h_name] = h_val
+else:
+    for k, v in env.items():
+        if not k.startswith("HTTP_"):
+            continue
+        h_name = "-".join(part.capitalize() for part in k[5:].split("_"))
+        if ", " in v and h_name not in ("Accept", "Accept-Encoding", "Accept-Language", "User-Agent"):
+            headers[h_name] = [part.strip() for part in v.split(", ")]
+        else:
+            headers[h_name] = v
 query_params = {k: v for k, v in qp.items() if k != "access-token"}
 body = None
 if method in ("POST", "PUT", "PATCH"):
