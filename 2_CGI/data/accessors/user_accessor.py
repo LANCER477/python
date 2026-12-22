@@ -1,0 +1,34 @@
+import hashlib
+import random
+import string
+
+
+class UserAccessor :
+    def __init__(self, db_connection) :
+        self.db_connection = db_connection
+
+
+    def authenticate(self, login:str, password:str) :
+        # паролі у БД не зберігаються, алгоритм KDF частіше за все
+        # засобами SQL не відтворюється - одним запитом перевірка
+        # не забезпечується.
+        # 1. Запит робиться на пошук логіна (через що логін - унікальний)
+        # 2. Вилучаються дані про сіль та DK
+        # 3. Повторюється розрахунок DK з переданим паролем та
+        #    збереженою сіллю. Результат порівнюється зі збереженим DK
+        pass
+
+
+    def install(self) :
+        pass
+
+
+    def generate_salt(self, sym_length:int=32) :
+        symbols = string.ascii_letters + string.digits
+        return "".join( random.choice(symbols) for _ in range(sym_length) )
+
+
+    def kdf(self, password:str, salt:str, byte_length:int=16) :
+        h = hashlib.pbkdf2_hmac("SHA256", password.encode(), salt.encode(),
+                                iterations=int(1e6), dklen=byte_length)
+        return h.hex()
