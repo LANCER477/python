@@ -1,3 +1,4 @@
+import base64
 from models.rest.rest_meta import RestMeta
 from models.rest.rest_response import RestResponse
 from models.rest.rest_status import RestStatus
@@ -26,6 +27,38 @@ class UserController:
                 data=f"{self.__class__.__name__} has no handler for '{method}' method",
             )
         return handler()
+
+    def do_get(self):
+        auth_header = self.request.get("headers", {}).get("Authorization", "")
+        if isinstance(auth_header, list):
+            auth_header = auth_header[0]
+        if not auth_header:
+            return RestResponse(
+                status=RestStatus(is_ok=False, code=401, phrase="Unauthorized"),
+                meta=RestMeta(service="Users API", links=self.links),
+                data="Missing Authorization header",
+            )
+        scheme = "Basic "
+        if not auth_header.startswith(scheme):
+            return RestResponse(
+                status=RestStatus(is_ok=False, code=401, phrase="Unauthorized"),
+                meta=RestMeta(service="Users API", links=self.links),
+                data=f"Authorization scheme '{scheme.strip()}' required",
+            )
+        try:
+            credentials = base64.b64decode(auth_header[len(scheme):]).decode("utf-8")
+            login, password = credentials.split(":", 1)
+        except Exception as err:
+            return RestResponse(
+                status=RestStatus(is_ok=False, code=400, phrase="Bad Request"),
+                meta=RestMeta(service="Users API", links=self.links),
+                data=f"Invalid Basic credentials: {err}",
+            )
+        links = {**self.links, "self": "GET /user"}
+        return RestResponse(
+            meta=RestMeta(service="Users API", links=links),
+            data={"login": login, "password": password},
+        )
 
     def do_post(self):
         content_type = self.request.get("headers", {}).get("Content-Type", "")
