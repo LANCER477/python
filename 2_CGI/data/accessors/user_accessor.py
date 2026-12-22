@@ -45,7 +45,13 @@ class UserAccessor :
 
 
     def install(self) :
-        pass
+        self.__install_user_roles()
+        self.__install_users()
+        self.__install_user_accesses()
+        self.__install_user_tokens()
+        self.__seed_user_roles()
+        self.__seed_users()
+        self.__seed_user_accesses()
 
 
     def generate_salt(self, sym_length:int=32) :
@@ -69,3 +75,133 @@ class UserAccessor :
         # Всі ПК світу ~ 10^10 шт => 10^21 / 10^10 = 10^11 років
         #  роботи всіх ПК світу
         # Символьна оцінка: 1 символ - 64 (6 біт)
+
+
+    def __install_user_roles(self) :
+        sql = """CREATE TABLE IF NOT EXISTS user_roles(
+        user_role_id          VARCHAR(32)  PRIMARY KEY,
+        user_role_description VARCHAR(256) NOT NULL,
+        user_role_privileges  CHAR(2)      NOT NULL DEFAULT '00'
+        ) ENGINE = InnoDB,
+          DEFAULT CHARSET = utf8mb4,
+          COLLATE utf8mb4_unicode_ci"""
+        cursor = self.db_connection.cursor()
+        try:
+            cursor.execute(sql)
+        finally:
+            cursor.close()
+
+
+    def __install_users(self) :
+        sql = """CREATE TABLE IF NOT EXISTS users(
+        user_id         CHAR(36)     PRIMARY KEY,
+        user_name       VARCHAR(128) NOT NULL,
+        user_email      VARCHAR(256) NOT NULL,
+        user_created_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        user_deleted_at DATETIME     NULL
+        ) ENGINE = InnoDB,
+          DEFAULT CHARSET = utf8mb4,
+          COLLATE utf8mb4_unicode_ci"""
+        cursor = self.db_connection.cursor()
+        try:
+            cursor.execute(sql)
+        finally:
+            cursor.close()
+
+
+    def __install_user_accesses(self) :
+        sql = """CREATE TABLE IF NOT EXISTS user_accesses(
+        user_access_id    CHAR(36)     PRIMARY KEY,
+        user_id           CHAR(36)     NOT NULL,
+        user_access_login VARCHAR(64)  NOT NULL UNIQUE,
+        user_access_salt  CHAR(32)     NOT NULL,
+        user_access_dk    CHAR(32)     NOT NULL,
+        user_role_id      VARCHAR(32)  NOT NULL
+        ) ENGINE = InnoDB,
+          DEFAULT CHARSET = utf8mb4,
+          COLLATE utf8mb4_unicode_ci"""
+        cursor = self.db_connection.cursor()
+        try:
+            cursor.execute(sql)
+        finally:
+            cursor.close()
+
+
+    def __install_user_tokens(self) :
+        sql = """CREATE TABLE IF NOT EXISTS user_tokens(
+        user_token_id  CHAR(36) PRIMARY KEY,
+        user_access_id CHAR(36) NOT NULL,
+        user_token_iat DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        user_token_exp DATETIME NOT NULL DEFAULT (NOW() + INTERVAL 1 DAY)
+        ) ENGINE = InnoDB,
+          DEFAULT CHARSET = utf8mb4,
+          COLLATE utf8mb4_unicode_ci"""
+        cursor = self.db_connection.cursor()
+        try:
+            cursor.execute(sql)
+        finally:
+            cursor.close()
+
+
+    def __seed_user_roles(self) :
+        sql = """INSERT INTO user_roles(user_role_id,
+            user_role_description, user_role_privileges)
+            VALUES (%s, %s, %s)
+        ON DUPLICATE KEY UPDATE
+            user_role_description = VALUES(user_role_description),
+            user_role_privileges  = VALUES(user_role_privileges)"""
+        cursor = self.db_connection.cursor()
+        try:
+            cursor.executemany(sql, [
+                ('admin', 'Системний адміністратор', '99'),
+                ('user', 'Користувач', '01'),
+            ])
+            self.db_connection.commit()
+        finally:
+            cursor.close()
+
+
+    def __seed_users(self) :
+        sql = """INSERT IGNORE INTO users(user_id, user_name, user_email)
+        VALUES (%s, %s, %s)"""
+        cursor = self.db_connection.cursor()
+        try:
+            cursor.executemany(sql, [
+                ('11111111-1111-1111-1111-111111111111', 'Administrator', 'root@cgi231.loc'),
+                ('22222222-2222-2222-2222-222222222222', 'Default User', 'user@cgi231.loc'),
+            ])
+            self.db_connection.commit()
+        finally:
+            cursor.close()
+
+
+    def __seed_user_accesses(self) :
+        sql = """INSERT IGNORE INTO user_accesses(
+            user_access_id, user_id, user_access_login,
+            user_access_salt, user_access_dk, user_role_id)
+        VALUES (%s, %s, %s, %s, %s, %s)"""
+        root_salt = '12345678901234567890123456789012'
+        user_salt = 'abcdef1234567890abcdef1234567890'
+        cursor = self.db_connection.cursor()
+        try:
+            cursor.executemany(sql, [
+                (
+                    'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+                    '11111111-1111-1111-1111-111111111111',
+                    'root',
+                    root_salt,
+                    self.kdf('root', root_salt),
+                    'admin',
+                ),
+                (
+                    'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
+                    '22222222-2222-2222-2222-222222222222',
+                    'user',
+                    user_salt,
+                    self.kdf('123', user_salt),
+                    'user',
+                ),
+            ])
+            self.db_connection.commit()
+        finally:
+            cursor.close()

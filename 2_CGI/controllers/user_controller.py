@@ -1,4 +1,8 @@
 import base64
+import json
+import os
+import mysql.connector
+from data.accessors.user_accessor import UserAccessor
 from models.rest.rest_meta import RestMeta
 from models.rest.rest_response import RestResponse
 from models.rest.rest_status import RestStatus
@@ -13,6 +17,14 @@ class UserController:
             "register": "POST /user",
             "update": "PUT /user",
         }
+
+    def _connect_db(self):
+        db_json_path = os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), "..", "..", "db.json"
+        )
+        with open(db_json_path, "r", encoding="utf-8") as file:
+            ini_data = json.load(file)
+        return mysql.connector.connect(**ini_data)
 
     def serve(self):
         method = self.request.get("method", "GET")
@@ -54,10 +66,32 @@ class UserController:
                 meta=RestMeta(service="Users API", links=self.links),
                 data=f"Invalid Basic credentials: {err}",
             )
-        links = {**self.links, "self": "GET /user"}
+
+        db_connection = None
+        try:
+            db_connection = self._connect_db()
+            accessor = UserAccessor(db_connection)
+            token = accessor.authenticate(login, password)
+        except Exception as err:
+            return RestResponse(
+                status=RestStatus(is_ok=False, code=500, phrase="Internal Server Error"),
+                meta=RestMeta(service="Users API", links=self.links),
+                data=str(err),
+            )
+        finally:
+            if db_connection is not None:
+                db_connection.close()
+
+        if token is None:
+            return RestResponse(
+                status=RestStatus(is_ok=False, code=401, phrase="Unauthorized"),
+                meta=RestMeta(service="Users API", links=self.links),
+                data="Credentials rejected",
+            )
+
         return RestResponse(
-            meta=RestMeta(service="Users API", links=links),
-            data={"login": login, "password": password},
+            meta=RestMeta(service="Users API", links=self.links),
+            data=token,
         )
 
     def do_post(self):
