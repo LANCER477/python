@@ -1,6 +1,7 @@
 import hashlib
 import random
 import string
+import uuid
 
 
 class UserAccessor :
@@ -30,11 +31,17 @@ class UserAccessor :
             return None
 
         # генеруємо токен
+        token = str(uuid.uuid4())
         sql = """INSERT INTO `user_tokens`
-        (`user_token_id`, `user_access_id`,
-        `user_token_iat`, `user_token_exp`)
-        VALUES
-        (UUID(), %s, CURRENT_TIMESTAMP, (NOW() + INTERVAL 1 DAY))"""
+        (`user_token_id`, `user_access_id`)
+        VALUES (%s, %s)"""
+        cursor = self.db_connection.cursor()
+        try:
+            cursor.execute(sql, (token, row['user_access_id']))
+            self.db_connection.commit()
+        finally:
+            cursor.close()
+        return token
 
 
     def install(self) :
