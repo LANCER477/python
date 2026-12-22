@@ -16,7 +16,25 @@ class UserAccessor :
         # 2. Вилучаються дані про сіль та DK
         # 3. Повторюється розрахунок DK з переданим паролем та
         #    збереженою сіллю. Результат порівнюється зі збереженим DK
-        pass
+        sql = "SELECT * FROM user_accesses WHERE user_access_login = %s"
+        cursor = self.db_connection.cursor(dictionary=True)
+        try:
+            cursor.execute(sql, (login,))
+            row = cursor.fetchone()
+        finally:
+            cursor.close()
+        if row is None :
+            return None
+        dk = self.kdf(password, row['user_access_salt'])
+        if dk != row['user_access_dk'] :
+            return None
+
+        # генеруємо токен
+        sql = """INSERT INTO `user_tokens`
+        (`user_token_id`, `user_access_id`,
+        `user_token_iat`, `user_token_exp`)
+        VALUES
+        (UUID(), %s, CURRENT_TIMESTAMP, (NOW() + INTERVAL 1 DAY))"""
 
 
     def install(self) :
