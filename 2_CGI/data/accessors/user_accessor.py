@@ -29,6 +29,9 @@ class UserAccessor :
 
 
     def kdf(self, password:str, salt:str, byte_length:int=16) :
-        h = hashlib.pbkdf2_hmac("SHA256", password.encode(), salt.encode(),
-                                iterations=int(1e6), dklen=byte_length)
-        return h.hex()
+        return hashlib.pbkdf2_hmac("SHA256",
+            password.encode(),
+            salt.encode(),
+            iterations=1000000,
+            dklen=byte_length
+        ).hex()
