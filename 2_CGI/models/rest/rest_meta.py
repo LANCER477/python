@@ -23,3 +23,5 @@ class RestMeta:
         if self.links is not None:
             res["links"] = self.links
         return res
+
+    __json__ = to_json

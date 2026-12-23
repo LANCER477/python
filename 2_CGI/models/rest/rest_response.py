@@ -19,3 +19,5 @@ class RestResponse:
             "meta": self.meta.to_json(),
             "data": self.data,
         }
+
+    __json__ = to_json

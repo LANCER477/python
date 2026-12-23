@@ -10,3 +10,5 @@ class RestStatus:
             "code": self.code,
             "phrase": self.phrase,
         }
+
+    __json__ = to_json

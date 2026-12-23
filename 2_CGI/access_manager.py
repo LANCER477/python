@@ -20,6 +20,11 @@ sys.stdin  = io.TextIOWrapper(sys.stdin.buffer, "utf-8")
 import os
 from urllib.parse import parse_qsl
 
+
+def quit() :
+    sys.stdout.flush()  # Передаємо буфер обміну
+    os._exit(0)         # Примусово зупиняємо скрипт
+
 env = {
     k: v for k, v in os.environ.items()
     if k.startswith("HTTP_") or k in ("REQUEST_METHOD", "QUERY_STRING", "REQUEST_URI")
