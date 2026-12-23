@@ -113,10 +113,22 @@ class UserController:
         return self.request.get("body")
 
     def do_put(self):
+        auth_header = self.request.get("headers", {}).get("Authorization", "")
+        if isinstance(auth_header, list):
+            auth_header = auth_header[0]
+        if not auth_header:
+            return RestResponse(
+                status=RestStatus(is_ok=False, code=401, phrase="Unauthorized"),
+                meta=RestMeta(
+                    service="Users API: Update user's data",
+                    links=self.links,
+                ),
+                data="Missing required header 'Authorization'",
+            )
         links = {**self.links, "self": "PUT /user"}
         return RestResponse(
             meta=RestMeta(
-                service="Users API",
+                service="Users API: Update user's data",
                 links=links,
             ),
             data="Test Data",
