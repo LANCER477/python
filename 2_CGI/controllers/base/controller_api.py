@@ -3,6 +3,8 @@ from models.rest.rest_meta import RestMeta
 from models.rest.rest_response import RestResponse
 from models.rest.rest_status import RestStatus
 import json
+import os
+import sys
 
 
 class ControllerApi(ControllerBase) :
@@ -22,7 +24,12 @@ class ControllerApi(ControllerBase) :
         handler()
 
 
-    def send_rest(self, resp:RestResponse, headers:dict|None = None) :
+    def send_rest(self, resp, headers:dict|None = None) :
+        if not isinstance(resp, RestResponse) :
+            resp = RestResponse.Ok(
+                self.meta if hasattr(self, 'meta') else RestMeta("API base"),
+                resp)
+
         j = json.dumps(
             resp,
             default=lambda obj: obj.__json__() if hasattr(obj, '__json__') else obj
@@ -31,6 +38,8 @@ class ControllerApi(ControllerBase) :
             print(*(f"{k}: {v}" for k,v in headers.items() if k!='Content-Type'), sep='\n')
         print('Content-Type: application/json; charset=utf-8\n')
         print(j)
+        sys.stdout.flush()  # Передаємо буфер обміну
+        os._exit(0)         # Примусово зупиняємо скрипт
 
 
     def send401(self, dev_message:str|None = None) :

@@ -13,6 +13,10 @@ class RestResponse:
         self.meta = meta or RestMeta()
         self.data = data
 
+    @staticmethod
+    def Ok(meta: RestMeta | None = None, data=None) -> "RestResponse":
+        return RestResponse(RestStatus(True, 200, "OK"), meta, data)
+
     def to_json(self) -> dict:
         return {
             "status": self.status.to_json(),
