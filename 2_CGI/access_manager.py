@@ -166,7 +166,7 @@ else:
         sys.stdout.buffer.write(b"Content-Type: application/json; charset=utf-8\r\n\r\n")
         payload = json.dumps(
             result,
-            default=lambda x: x.to_json() if hasattr(x, "to_json") else str(x),
+            default=lambda x: x.__json__() if hasattr(x, "__json__") else (x.to_json() if hasattr(x, "to_json") else str(x)),
             ensure_ascii=False,
             indent=4,
         )

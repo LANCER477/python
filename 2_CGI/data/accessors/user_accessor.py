@@ -19,7 +19,7 @@ class UserAccessor :
         try :
             cursor.execute(sql, (token,))
             row = cursor.fetchone()
-            return row # User(row)
+            return User(row) if row is not None else None
         except Exception as err:
             return err
         finally:
