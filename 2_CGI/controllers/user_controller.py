@@ -125,13 +125,23 @@ class UserController:
                 ),
                 data="Missing required header 'Authorization'",
             )
-        links = {**self.links, "self": "PUT /user"}
+        scheme = "Bearer "
+        if not auth_header.startswith(scheme):
+            return RestResponse(
+                status=RestStatus(is_ok=False, code=401, phrase="Unauthorized"),
+                meta=RestMeta(
+                    service="Users API: Update user's data",
+                    links=self.links,
+                ),
+                data="Authorization scheme 'Bearer' required",
+            )
+        token = auth_header[len(scheme):]
         return RestResponse(
             meta=RestMeta(
                 service="Users API: Update user's data",
-                links=links,
+                links=self.links,
             ),
-            data="Test Data",
+            data=token,
         )
 
     def action(self):
