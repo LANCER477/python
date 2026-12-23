@@ -2,11 +2,28 @@ import hashlib
 import random
 import string
 import uuid
+from data.entities.user import User
 
 
 class UserAccessor :
     def __init__(self, db_connection) :
         self.db_connection = db_connection
+
+
+    def authorize(self, token:str)->User|None :
+        sql = "SELECT * FROM users u " \
+            "JOIN user_accesses ua ON u.user_id = ua.user_id " \
+            "JOIN user_tokens ut ON ua.user_access_id = ut.user_access_id " \
+            "WHERE ut.user_token_id = %s"
+        cursor = self.db_connection.cursor(dictionary=True)
+        try :
+            cursor.execute(sql, (token,))
+            row = cursor.fetchone()
+            return row # User(row)
+        except Exception as err:
+            return err
+        finally:
+            cursor.close()
 
 
     def authenticate(self, login:str, password:str) :

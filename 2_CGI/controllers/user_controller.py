@@ -136,12 +136,40 @@ class UserController:
                 data="Authorization scheme 'Bearer' required",
             )
         token = auth_header[len(scheme):]
+        db_connection = None
+        try:
+            db_connection = self._connect_db()
+            accessor = UserAccessor(db_connection)
+            user_data = accessor.authorize(token)
+        except Exception as err:
+            return RestResponse(
+                status=RestStatus(is_ok=False, code=500, phrase="Internal Server Error"),
+                meta=RestMeta(
+                    service="Users API: Update user's data",
+                    links=self.links,
+                ),
+                data=str(err),
+            )
+        finally:
+            if db_connection is not None:
+                db_connection.close()
+
+        if user_data is None or isinstance(user_data, Exception):
+            return RestResponse(
+                status=RestStatus(is_ok=False, code=401, phrase="Unauthorized"),
+                meta=RestMeta(
+                    service="Users API: Update user's data",
+                    links=self.links,
+                ),
+                data="Token rejected" if user_data is None else str(user_data),
+            )
+
         return RestResponse(
             meta=RestMeta(
                 service="Users API: Update user's data",
                 links=self.links,
             ),
-            data=token,
+            data=user_data,
         )
 
     def action(self):
