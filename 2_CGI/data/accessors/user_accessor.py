@@ -185,7 +185,7 @@ class UserAccessor :
         cursor = self.db_connection.cursor()
         try:
             cursor.executemany(sql, [
-                ('4a837f18-ed64-11f1-832a-62517600596c', 'Кореневий адміністратор', 'change.me@default.mail'),
+                ('4a837f18-ed64-11f1-832a-62517600596c', 'Administrator', 'root@cgi231.loc'),
                 ('6c912b40-ed64-11f1-832a-62517600596c', 'Default User', 'user@cgi231.loc'),
             ])
             self.db_connection.commit()
