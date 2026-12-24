@@ -3,6 +3,7 @@ import random
 import string
 import uuid
 from data.entities.user import User
+from data.entities.user_access import UserAccess
 
 
 class UserAccessor :
@@ -10,7 +11,7 @@ class UserAccessor :
         self.db_connection = db_connection
 
 
-    def authorize(self, token:str)->User|None :
+    def authorize(self, token:str)->UserAccess|None :
         sql = "SELECT * FROM users u " \
             "JOIN user_accesses ua ON u.user_id = ua.user_id " \
             "JOIN user_tokens ut ON ua.user_access_id = ut.user_access_id " \
@@ -19,7 +20,7 @@ class UserAccessor :
         try :
             cursor.execute(sql, (token,))
             row = cursor.fetchone()
-            return User(row) if row is not None else None
+            return UserAccess(row) if row is not None else None
         except Exception as err:
             return err
         finally:
