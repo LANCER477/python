@@ -169,11 +169,7 @@ class UserController:
             if db_connection is not None:
                 db_connection.close()
 
-        return RestResponse(
-            status=RestStatus(is_ok=True, code=201, phrase="Created"),
-            meta=RestMeta(service="Users API", links=self.links),
-            data=user,
-        )
+        return body
 
     def do_put(self):
         auth_header = self.request.get("headers", {}).get("Authorization", "")
