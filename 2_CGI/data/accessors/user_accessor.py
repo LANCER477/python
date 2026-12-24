@@ -185,8 +185,8 @@ class UserAccessor :
         cursor = self.db_connection.cursor()
         try:
             cursor.executemany(sql, [
-                ('11111111-1111-1111-1111-111111111111', 'Administrator', 'root@cgi231.loc'),
-                ('22222222-2222-2222-2222-222222222222', 'Default User', 'user@cgi231.loc'),
+                ('4a837f18-ed64-11f1-832a-62517600596c', 'Кореневий адміністратор', 'change.me@default.mail'),
+                ('6c912b40-ed64-11f1-832a-62517600596c', 'Default User', 'user@cgi231.loc'),
             ])
             self.db_connection.commit()
         finally:
@@ -198,22 +198,22 @@ class UserAccessor :
             user_access_id, user_id, user_access_login,
             user_access_salt, user_access_dk, user_role_id)
         VALUES (%s, %s, %s, %s, %s, %s)"""
-        root_salt = '12345678901234567890123456789012'
-        user_salt = 'abcdef1234567890abcdef1234567890'
+        root_salt = 'd9f3a7c18e42b65091a4f7c82b3e60d5'
+        user_salt = '7b2e91c40a65d83f12e4b907c3a851f6'
         cursor = self.db_connection.cursor()
         try:
             cursor.executemany(sql, [
                 (
-                    'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
-                    '11111111-1111-1111-1111-111111111111',
+                    '8f42c19e-ed64-11f1-832a-62517600596c',
+                    '4a837f18-ed64-11f1-832a-62517600596c',
                     'root',
                     root_salt,
                     self.kdf('root', root_salt),
                     'admin',
                 ),
                 (
-                    'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
-                    '22222222-2222-2222-2222-222222222222',
+                    '9a51d20f-ed64-11f1-832a-62517600596c',
+                    '6c912b40-ed64-11f1-832a-62517600596c',
                     'user',
                     user_salt,
                     self.kdf('123', user_salt),
