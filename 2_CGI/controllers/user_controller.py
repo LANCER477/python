@@ -110,7 +110,70 @@ class UserController:
                     "body": self.request.get("body"),
                 },
             )
-        return self.request.get("body")
+        if "application/json" not in content_type.lower():
+            return RestResponse(
+                status=RestStatus(is_ok=False, code=415, phrase="Unsupported Media Type"),
+                meta=RestMeta(service="Users API", links=self.links),
+                data="Content-Type 'application/json' required",
+            )
+
+        body = self.request.get("body")
+        if not isinstance(body, dict):
+            return RestResponse(
+                status=RestStatus(is_ok=False, code=400, phrase="Bad Request"),
+                meta=RestMeta(service="Users API", links=self.links),
+                data="Invalid JSON body",
+            )
+
+        login = body.get("login")
+        if not login or not isinstance(login, str):
+            return RestResponse(
+                status=RestStatus(is_ok=False, code=422, phrase="Unprocessable Content"),
+                meta=RestMeta(service="Users API", links=self.links),
+                data="Missing required field 'login'",
+            )
+        if ":" in login:
+            return RestResponse(
+                status=RestStatus(is_ok=False, code=422, phrase="Unprocessable Content"),
+                meta=RestMeta(service="Users API", links=self.links),
+                data="'login' could not contain ':'",
+            )
+
+        for field in ("name", "email", "password"):
+            val = body.get(field)
+            if not val or not isinstance(val, str):
+                return RestResponse(
+                    status=RestStatus(is_ok=False, code=422, phrase="Unprocessable Content"),
+                    meta=RestMeta(service="Users API", links=self.links),
+                    data=f"Missing required field '{field}'",
+                )
+
+        db_connection = None
+        try:
+            db_connection = self._connect_db()
+            accessor = UserAccessor(db_connection)
+            user = accessor.register(body["name"], body["email"], login, body["password"])
+        except mysql.connector.IntegrityError:
+            return RestResponse(
+                status=RestStatus(is_ok=False, code=409, phrase="Conflict"),
+                meta=RestMeta(service="Users API", links=self.links),
+                data=f"Login '{login}' already exists",
+            )
+        except Exception as err:
+            return RestResponse(
+                status=RestStatus(is_ok=False, code=500, phrase="Internal Server Error"),
+                meta=RestMeta(service="Users API", links=self.links),
+                data=str(err),
+            )
+        finally:
+            if db_connection is not None:
+                db_connection.close()
+
+        return RestResponse(
+            status=RestStatus(is_ok=True, code=201, phrase="Created"),
+            meta=RestMeta(service="Users API", links=self.links),
+            data=user,
+        )
 
     def do_put(self):
         auth_header = self.request.get("headers", {}).get("Authorization", "")

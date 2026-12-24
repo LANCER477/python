@@ -62,6 +62,28 @@ class UserAccessor :
         return token
 
 
+    def register(self, name:str, email:str, login:str, password:str) -> User :
+        user_id = str(uuid.uuid4())
+        access_id = str(uuid.uuid4())
+        salt = self.generate_salt(32)
+        dk = self.kdf(password, salt)
+        cursor = self.db_connection.cursor()
+        try:
+            cursor.execute(
+                "INSERT INTO users(user_id, user_name, user_email) VALUES (%s, %s, %s)",
+                (user_id, name, email),
+            )
+            cursor.execute(
+                "INSERT INTO user_accesses(user_access_id, user_id, user_access_login, user_access_salt, user_access_dk, user_role_id) "
+                "VALUES (%s, %s, %s, %s, %s, %s)",
+                (access_id, user_id, login, salt, dk, "user"),
+            )
+            self.db_connection.commit()
+        finally:
+            cursor.close()
+        return User(id=user_id, name=name, email=email)
+
+
     def install(self) :
         self.__install_user_roles()
         self.__install_users()
