@@ -1,4 +1,5 @@
 from data.entities.user import User
+from data.entities.user_role import UserRole
 
 
 class UserAccess:
@@ -12,7 +13,7 @@ class UserAccess:
         dk: str | None = None,
         role_id: str | None = None,
         user: User | None = None,
-        role=None,
+        role: UserRole | None = None,
     ):
         row = row or {}
         self.id = _t if (_t := row.get("id", row.get("user_access_id"))) is not None else id
@@ -22,7 +23,7 @@ class UserAccess:
         self.dk = _t if (_t := row.get("dk", row.get("user_access_dk"))) is not None else dk
         self.role_id = _t if (_t := row.get("role_id", row.get("user_role_id"))) is not None else role_id
         self.user = user if user is not None else (User(row) if ("user_name" in row or "name" in row) else None)
-        self.role = role
+        self.role = role if role is not None else (UserRole(row) if ("user_role_description" in row or "description" in row) else None)
 
     def __json__(self) -> dict:
         return {

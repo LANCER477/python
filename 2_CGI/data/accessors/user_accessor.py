@@ -15,6 +15,7 @@ class UserAccessor :
         sql = "SELECT * FROM users u " \
             "JOIN user_accesses ua ON u.user_id = ua.user_id " \
             "JOIN user_tokens ut ON ua.user_access_id = ut.user_access_id " \
+            "JOIN user_roles ur ON ua.user_role_id = ur.user_role_id " \
             "WHERE ut.user_token_id = %s"
         cursor = self.db_connection.cursor(dictionary=True)
         try :
@@ -76,7 +77,7 @@ class UserAccessor :
             cursor.execute(
                 "INSERT INTO user_accesses(user_access_id, user_id, user_access_login, user_access_salt, user_access_dk, user_role_id) "
                 "VALUES (%s, %s, %s, %s, %s, %s)",
-                (access_id, user_id, login, salt, dk, "user"),
+                (access_id, user_id, login, salt, dk, "guest"),
             )
             self.db_connection.commit()
         finally:
@@ -195,6 +196,7 @@ class UserAccessor :
             cursor.executemany(sql, [
                 ('admin', 'Системний адміністратор', '99'),
                 ('user', 'Користувач', '01'),
+                ('guest', 'Самостійно зареєстрований', '00'),
             ])
             self.db_connection.commit()
         finally:
